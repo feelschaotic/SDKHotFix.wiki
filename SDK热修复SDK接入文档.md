@@ -24,7 +24,7 @@
 
 #### 1. 添加配置和开关  
 
-在项目`gradle.properties`中添加开关和配置
+1.1 在项目`gradle.properties`中添加开关和配置
 
 ```
 # 接入第一步：添加配置和开关
@@ -41,7 +41,9 @@ SDK_VERSION=0.0.1
 # 业务sdk的upload_artifact_id
 SDK_ARTIFACT_ID=MY-SAMPLES-SDK
 ```
-在 sdk build.gradle 中加入配置 替换原有的` apply plugin: 'com.android.library'`
+
+1.2 在 sdk build.gradle 中加入配置 替换原有的` apply plugin: 'com.android.library'`
+
 ```
 //注意！！一定要放在文件最前面
 // apply plugin表示该项目会使用指定的插件,sdk对应的是com.android.library
@@ -57,6 +59,79 @@ if (isAppModule.toBoolean()) {
 }
 
 apply from: rootProject.getRootDir().getAbsolutePath() + "/packPlugin.gradle"
+```
+
+1.3 加入 buildConfigField 
+```
+// 视情况而定，如果你在初始化热更sdk时的传入的版本号有另外的取值方式，也可以不加此buildConfig
+android {
+ defaultConfig {
+   buildConfigField "String", "SDK_VERSION", "\"${SDK_VERSION}\""
+   buildConfigField "String", "SDK_ARTIFACT_ID", "\"${SDK_ARTIFACT_ID}\""
+ }
+}
+``` 
+1.4 在 sdk build.gradle 中配置签名
+```
+android {
+   // 签名的配置
+    signingConfigs {
+        debug {
+
+        }
+        // release版本的签名
+        release {
+            // 签名的一些信息
+            keyAlias 'key0'
+            keyPassword '123456'
+            storeFile file('./hotfix.jks')
+            storePassword '123456'
+        }
+    }
+}
+```
+1.5 配置混淆
+
+复制粘贴配置到 sdk build.gradle
+
+```
+android {
+   buildTypes {
+        innerTest {
+            //...
+            matchingFallbacks = ['debug', 'release']
+        }
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled isProguard.toBoolean()//此处取的isProguard就是1.1在项目`gradle.properties`中添加的isProguard开关
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+
+     sourceSets {
+           main {
+               // Application和Library清单文件处理方式不同
+               if (isAppModule.toBoolean()) {
+                   manifest.srcFile 'src/main/debug/AndroidManifest.xml'
+               } else {
+                   manifest.srcFile 'src/main/release/AndroidManifest.xml'
+               }
+           }
+       }
+}
+```
+
+复制粘贴示例sdk的`lib-proguard-rules.pro`到业务SDK module目录下，修改文件中的包名
+
+![](https://upload-images.jianshu.io/upload_images/3167794-9b373e01cea64918.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+接着配置好sdk自己的混淆规则
+```
+android {
+    defaultConfig {
+        consumerProguardFiles 'lib-proguard-rules.pro'
+    }
+}
 ```
 
 #### 2. 导库 
