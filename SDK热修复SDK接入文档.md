@@ -1,0 +1,106 @@
+## SDK热修复SDK接入文档
+
+### 一、业务sdk接入规范
+
+此规范是为了方便维护，减少踩坑，小伙伴可以酌情参考。
+
+#### 1. 分支管理
+
+因为 Robust 的改动需要用注解来帮助 Robust 获得差异，所以制定分支管理规范，避免后续维护困难。
+
+1. 要求仅在 hotfix 分支上可以有 Robust 注解，如果 hotfix 分支合并到其他开发分支，需要手动把 Robust 注解去掉
+2. 约定一个版本只能下发一个补丁，如果想要修复多次，可以下发一个包含本版本之前的所有修复。
+
+> 支持增量下发热修复补丁，但不推荐这么做！如果同时打补丁，修复范围冲突会导致最后一个补丁不生效，强烈推荐一个业务 SDK 版本一个补丁。
+
+#### 2. SDK 版本管理
+
+补丁的匹配条件是包名 + 版本号，默认取业务 sdk 的包名 + uploadArchives 配置的 artifactId 作为唯一标识（毕竟会有多业务方接入 artifactId 各不相同的可能），uploadArchives 配置的version 为版本号。
+
+1. 要求 version 三位且格式固定为 X.X.X，不能有后缀（受后端限制，固定死3位）
+2. 需要先改好 version 再打包，再 uploadArchives，如果打完包再修改 version，会造成包内版本和 maven 上传版本不匹配的情况，具体步骤见SDK热修复使用文档。
+
+### 二、接入步骤
+
+#### 1. 添加配置和开关  
+
+在项目`gradle.properties`中添加开关和配置
+
+```
+# Application模式，Robust需要是Application才能插入代码和打补丁
+isAppModule=true
+# Application模式下开启这个就可以打补丁
+isPatchModule=false
+```
+在 sdk build.gradle 中加入配置 替换原有的` apply plugin: 'com.android.library'`
+```
+//注意！！一定要放在文件最前面
+// apply plugin表示该项目会使用指定的插件,sdk对应的是com.android.library
+if (isAppModule.toBoolean()) {
+    apply plugin: 'com.android.application'
+    if (isPatchModule.toBoolean()) {
+        //制作补丁时将这个打开，auto-patch-plugin紧跟着com.android.application
+        apply plugin: 'auto-patch-plugin'
+    }
+    apply plugin: 'robust'
+} else {
+    apply plugin: 'com.android.library'
+}
+
+apply from: rootProject.getRootDir().getAbsolutePath() + "/packPlugin.gradle"
+```
+
+#### 2. 导库 
+在 sdk 的 `build.gradle` 中引入库
+
+` implementation 'com.feelschaotic.sdkhotfix:SDK-HOTFIX:1.0.0'`
+
+在根项目build.gradle中加入
+```
+        // Application模式下引入Robust脚本插件
+        if (isAppModule.toBoolean()) {
+            classpath 'com.meituan.robust:gradle-plugin:0.4.87.10'
+            classpath 'com.meituan.robust:auto-patch-plugin:0.4.87.10'
+        }
+```
+
+#### 4. 复制脚本和文件
+
+复制 debug 和 release 下的 AndroidManifest.xml，更改下包名
+```
+   <manifest package="${packageName}"
+          xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools">
+```
+
+复制 robust.xml 到sdk module 根目录，更改下包名
+
+复制 packPlugin.gradle 到项目的根目录，更改下包名
+
+#### 5. 初始化热更库
+```
+val config: HotfixConfig = HotfixConfig.Builder().debug(true)
+                .appVersion(BuildConfig.VERSION_NAME)
+                .packageName(BuildConfig.APPLICATION_ID)
+                .build()
+        HotfixManager.init(application, config)
+```
+
+#### 6. 添加权限
+
+```
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+<uses-permission android:name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS" />
+```
+
+#### 7. 加入混淆
+
+```
+-keep class com.alibaba.sdk.android.oss.** { *; }
+-dontwarn okio.**
+-dontwarn org.apache.commons.codec.binary.**
+```
+
