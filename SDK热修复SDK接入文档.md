@@ -27,10 +27,19 @@
 在项目`gradle.properties`中添加开关和配置
 
 ```
+# 接入第一步：添加配置和开关
 # Application模式，Robust需要是Application才能插入代码和打补丁
-isAppModule=true
+isAppModule=false
 # Application模式下开启这个就可以打补丁
 isPatchModule=false
+# 你的业务sdk的包名
+sdkPackageName=com.feelschaotic.samplesdk
+# 是否开启混淆，一般情况下sdk默认不混淆
+isProguard=false
+# 业务sdk版本号，请保持三位，且无后缀，且在打包前就要确定好版本，确保版本打在包中
+SDK_VERSION=0.0.1
+# 业务sdk的upload_artifact_id
+SDK_ARTIFACT_ID=MY-SAMPLES-SDK
 ```
 在 sdk build.gradle 中加入配置 替换原有的` apply plugin: 'com.android.library'`
 ```
@@ -64,18 +73,22 @@ apply from: rootProject.getRootDir().getAbsolutePath() + "/packPlugin.gradle"
         }
 ```
 
-#### 4. 复制脚本和文件
+#### 4. 复制[示例项目]()的脚本和文件
 
-复制 debug 和 release 下的 AndroidManifest.xml，更改下包名
+4.1 复制 MainActivity.java 到 sdk module 的 java\包名 目录下（目的是为了application打包配置不报错）
+
+4.2 复制 debug 和 release 2 个文件夹到 main 目录下，修改里面的 AndroidManifest.xml，更改为你自己业务SDK的包名
 ```
    <manifest package="${packageName}"
           xmlns:android="http://schemas.android.com/apk/res/android"
           xmlns:tools="http://schemas.android.com/tools">
 ```
 
-复制 robust.xml 到sdk module 根目录，更改下包名
+4.3 复制 robust.xml 到sdk module 根目录，更改下包名
 
-复制 packPlugin.gradle 到项目的根目录，更改下包名
+![](https://upload-images.jianshu.io/upload_images/3167794-81d4afca01c3238c.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+4.4 复制 packPlugin.gradle 到项目的根目录
 
 #### 5. 初始化热更库
 ```
