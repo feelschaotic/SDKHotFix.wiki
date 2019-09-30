@@ -1,6 +1,6 @@
 ## SDK热修复使用文档
 
-### 一、接入后打包
+### 一、接入后打包，生成支持热更的aar
 
 好了，你已经改完了业务SDK代码，现在即将要打包上传到Maven。
 
@@ -20,11 +20,19 @@
 
 ![](https://upload-images.jianshu.io/upload_images/3167794-3e07af5d07ab8352.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
-4. TODO：结果截图
+4. 运行结果
+
+成功插桩结果如下：
+
+![](https://upload-images.jianshu.io/upload_images/3167794-07fe6fa483fad216.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 现在我们的SDK已经插桩好，本地打包好了，需要上传到Maven了。
 
-5. 修改开关，把 `isAppModule` 置为 `false`（因为Application模式没有 uploadArchives Task）
+![](https://upload-images.jianshu.io/upload_images/3167794-5f64700a4946ae43.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+> 注：脚本会拦截 uploadTask 获取这个路径插桩成功的 aar ，所以不要移动这个aar喔。
+
+5. 修改开关，把 `isAppModule` 置为 `false`（是的，你没看错，要把开关改回来，因为Application模式没有 uploadArchives Task）
 
 ![](https://upload-images.jianshu.io/upload_images/3167794-b70a6b3ad3f5b390.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
@@ -34,7 +42,11 @@
 
 上传成功即可，如有报错，请见[SDK热修复使用常见问题](https://github.com/feelschaotic/SDKHotFix/wiki/%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E5%BC%82%E5%B8%B8%E8%87%AA%E6%9F%A5)
 
+7. 这样，你的业务方就可以愉快地使用业务方SDK了。
+
 ### 二、写补丁代码
+
+如果线上出了bug，我们需要热更SDK，第一步就是编写补丁代码：
 
 修改代码，在改动的方法上面添加@Modify注解，**对于Lambda表达式请在修改的方法里面调用RobustModify.modify()方法！**
 ```
@@ -75,7 +87,7 @@
 
 ### 三、打补丁
 
-1. 确定打补丁的基准包，例：我针对 1.0.0 下发补丁，那需要找到 1.0.0 插桩 SDK 后在 robustjar 文件夹下生成的 `methodsMap.robust`，找业务方要对应版本的 `mapping.txt`，一起放在 robust 目录下。
+1. 确定打补丁的基准包，例：我针对 1.0.0 下发补丁，那需要找到 1.0.0 插桩 SDK 后在 robustjar 文件夹下生成的 `methodsMap.robust`，找业务方要对应版本的 `mapping.txt`，一起放在 robust 目录下。（没有目录就新建一个）
 
 ![](https://upload-images.jianshu.io/upload_images/3167794-efb281d9bf0fce67.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
