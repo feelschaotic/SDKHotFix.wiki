@@ -22,6 +22,8 @@
 
 ### 二、接入步骤
 
+接入中有任何问题可参考[接入示例项目business_sdk](https://github.com/feelschaotic/SDKHotFix/tree/master/business_sdk)
+
 #### 1. 添加配置和开关  
 
 1.1 在项目`gradle.properties`中添加开关和配置
@@ -137,18 +139,34 @@ android {
 #### 2. 导库 
 在 sdk 的 `build.gradle` 中引入库
 
-` implementation 'com.feelschaotic.sdkhotfix:SDK-HOTFIX:1.0.0'`
+`implementation 'com.github.feelschaotic:SDKHotFix:1.2-RELEASE'`
 
-在根项目build.gradle中加入
+在根项目build.gradle中加入maven配置
+
+```
+repositories {
+    //接入第二步:增加maven配置
+    maven { url "https://mvnrepository.com/" }
+}
+...
+allprojects {
+    repositories {
+        maven { url "https://mvnrepository.com/" }
+    }
+}
+```
+
+再添加classpath配置
+
 ```
         // Application模式下引入Robust脚本插件
-        if (isAppModule.toBoolean()) {
-            classpath 'com.meituan.robust:gradle-plugin:0.4.87.10'
-            classpath 'com.meituan.robust:auto-patch-plugin:0.4.87.10'
-        }
+   if (isAppModule.toBoolean()) {
+        classpath 'com.github.feelschaotic:Robust.gradle-plugin:0.4.87.5-RELEASE'
+        classpath 'com.github.feelschaotic:Robust.auto-patch-plugin:0.4.87.5-RELEASE'
+   }
 ```
 
-#### 4. 复制[示例项目]()的脚本和文件
+#### 4. 复制[示例项目](https://github.com/feelschaotic/SDKHotFix/tree/master/business_sdk)的脚本和文件
 
 4.1 复制 MainActivity.java 到 sdk module 的 java\包名 目录下（目的是为了application打包配置不报错）
 
