@@ -38,8 +38,6 @@
 
 6. 运行 `uploadArchives ` Gradle
 
-![Alt text](./1565264352776.png)
-
 上传成功即可，如有报错，请见[SDK热修复使用常见问题](https://github.com/feelschaotic/SDKHotFix/wiki/%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E5%BC%82%E5%B8%B8%E8%87%AA%E6%9F%A5)
 
 7. 这样，你的业务方就可以愉快地使用业务方SDK了。
@@ -125,6 +123,13 @@
 
 ![](https://upload-images.jianshu.io/upload_images/3167794-5982a0fd3529f47f.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
-//TODO补充结果图
+![](https://upload-images.jianshu.io/upload_images/3167794-690e931dc677296b.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+### 五、请求补丁
+
+此时已经成功上传，重新打开你的业务SDK，初始化热修复SDK，就可以看到请求补丁下载后自动应用啦。
+
+![](https://upload-images.jianshu.io/upload_images/3167794-a5e61cec42f6428e.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
 
 
