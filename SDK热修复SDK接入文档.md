@@ -139,7 +139,11 @@ android {
 #### 2. 导库 
 在 sdk 的 `build.gradle` 中引入库
 
-`implementation 'com.github.feelschaotic:SDKHotFix:1.2-RELEASE'`
+`implementation 'com.github.feelschaotic:SDKHotFix:XX-RELEASE'`
+
+XX为最新SDK版本号，例如`implementation 'com.github.feelschaotic:SDKHotFix:1.3-RELEASE'`
+
+> 注：最新版本见README标志 ![](https://upload-images.jianshu.io/upload_images/3167794-7955f7e622d9f430.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 在根项目build.gradle中加入maven配置
 
